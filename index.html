@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍽️ مخطط وجباتي الذكي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255,107,107,0.1);
+        }
+        
+        .generate-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: block;
+            margin: 20px auto 0;
+            font-weight: 600;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,107,107,0.3);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #ff6b6b;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result-section {
+            display: none;
+        }
+        
+        .meal-plan {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .week-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .day-tab {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+        
+        .day-tab.active {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            color: white;
+        }
+        
+        .day-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .day-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .meals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .meal-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .meal-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .meal-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .meal-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .meal-name {
+            color: #ff6b6b;
+            font-weight: 600;
+            margin: 10px 0;
+            font-size: 1.2em;
+        }
+        
+        .meal-desc {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        
+        .shopping-list {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .shopping-list h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .shopping-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        
+        .shopping-item {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 30px;
+            display: inline-block;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-size: 0.95em;
+        }
+        
+        .shopping-item::before {
+            content: "🛒 ";
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #fcc;
+            display: none;
+        }
+        
+        .nutrition-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #ddd;
+        }
+        
+        .nutrition-item {
+            text-align: center;
+        }
+        
+        .nutrition-value {
+            font-weight: 700;
+            color: #ff6b6b;
+            font-size: 1.1em;
+        }
+        
+        .nutrition-label {
+            color: #666;
+            font-size: 0.8em;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .meals-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🥗 مخطط وجباتي الذكي</h1>
+            <p>خطط لوجباتك الأسبوعية بذكاء مع قائمة المشتريات</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="form-section">
+                <h2>👤 أخبرنا عن تفضيلاتك</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>🥗 نوع الحمية</label>
+                        <select id="dietType">
+                            <option value="normal">عادي (بدون حمية محددة)</option>
+                            <option value="keto">كيتو - منخفض الكربوهيدرات</option>
+                            <option value="vegetarian">نباتي (Vegetarian)</option>
+                            <option value="vegan">فيجان (Vegan) - نباتي صرف</option>
+                            <option value="mediterranean">بحر أبيض متوسط</option>
+                            <option value="lowcarb">منخفض الكربوهيدرات</option>
+                            <option value="highprotein">عالي البروتين</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>🚫 أطعمة لا تحبها (افصل بينها بفاصلة)</label>
+                        <input type="text" id="dislikedFoods" placeholder="مثال: كبد، باذنجان، كوسا">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>🍽️ عدد الوجبات في اليوم</label>
+                        <select id="mealsCount">
+                            <option value="3">3 وجبات</option>
+                            <option value="4">4 وجبات</option>
+                            <option value="5">5 وجبات</option>
+                            <option value="6">6 وجبات</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="generate-btn" onclick="generateMealPlan()">
+                    ✨ خطط وجباتي
+                </button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>جاري تحضير وجباتك الذكية... 🍳</p>
+            </div>
+            
+            <div class="error-message" id="errorMessage"></div>
+            
+            <div class="result-section" id="resultSection">
+                <div class="meal-plan">
+                    <div class="week-tabs" id="weekTabs">
+                        <!-- هتتعبأ بالجافاسكريبت -->
+                    </div>
+                    
+                    <div id="daysContent">
+                        <!-- محتوى الأيام هيتعبأ هنا -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // أسماء الأيام بالعربية
+        const daysInArabic = {
+            'sunday': 'الأحد',
+            'monday': 'الإثنين',
+            'tuesday': 'الثلاثاء',
+            'wednesday': 'الأربعاء',
+            'thursday': 'الخميس',
+            'friday': 'الجمعة',
+            'saturday': 'السبت'
+        };
+        
+        // دالة تجيب اسم اليوم بالعربي
+        function getArabicDay(englishDay) {
+            return daysInArabic[englishDay] || englishDay;
+        }
+        
+        // أيقونات الوجبات
+        function getMealIcon(mealType) {
+            const icons = {
+                'فطور': '🍳',
+                'غداء': '🍲',
+                'عشاء': '🍽️',
+                'سناك': '🥨'
+            };
+            return icons[mealType] || '🍽️';
+        }
+        
+        async function generateMealPlan() {
+            // جلب القيم من المدخلات
+            const dietType = document.getElementById('dietType').value;
+            const dislikedFoods = document.getElementById('dislikedFoods').value;
+            const mealsCount = document.getElementById('mealsCount').value;
+            
+            // إظهار التحميل
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+            
+            try {
+                // هنا هنستخدم API وهمي للتجربة (بيانات ثابتة)
+                // في التطبيق الحقيقي، هتستبدل هذا الكود بطلب API حقيقي
+                
+                // محاكاة تأخير الشبكة
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // بيانات وهمية للتجربة
+                const mockData = generateMockMealPlan(dietType, dislikedFoods, mealsCount);
+                
+                // عرض النتائج
+                displayResults(mockData);
+                
+            } catch (error) {
+                showError('حدث خطأ: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        // دالة لتوليد بيانات وهمية للتجربة (بدون API حقيقي)
+        function generateMockMealPlan(dietType, dislikedFoods, mealsCount) {
+            const mealsByDiet = {
+                'normal': {
+                    'فطور': ['بيض مخفوق', 'فول مدمس', 'جبنة مع زيتون', 'شوفان بالحليب', 'بان كيك'],
+                    'غداء': ['دجاج مشوي مع رز', 'كفتة مع مكرونة', 'صينية خضار', 'سمك مقلي مع تبولة', 'مقلوبة'],
+                    'عشاء': ['زبادي مع خيار', 'ساندوتش جبنة', 'سلطة', 'شوربة عدس', 'فطائر']
+                },
+                'keto': {
+                    'فطور': ['بيض بالبيكون', 'أومليت بالجبنة', 'زبادي يوناني', 'أفوكادو', 'سلمون مدخن'],
+                    'غداء': ['ستيك مع بروكلي', 'دجاج بالكريمة', 'سمك سلمون مشوي', 'كفتة لحم', 'صدر دجاج مع سبانخ'],
+                    'عشاء': ['سلطة تونة', 'جبنة مع زيتون', 'بيض مسلوق', 'خضار سوتيه', 'لحم بقر']
+                },
+                'vegetarian': {
+                    'فطور': ['شوفان بالفواكه', 'فول', 'جبنة قريش', 'بان كيك نباتي', 'حمص'],
+                    'غداء': ['مجدرة', 'مكرونة بالخضار', 'بطاطا مشوية', 'فاصوليا خضراء', 'يخني خضار'],
+                    'عشاء': ['سلطة', 'زبادي', 'شوربة خضار', 'حمص بالطحينة', 'فطائر سبانخ']
+                }
+            };
+            
+            // اختيار نوع الحمية (لو مش موجود نستخدم normal)
+            const dietMeals = mealsByDiet[dietType] || mealsByDiet.normal;
+            
+            // قائمة أطعمة متنوعة لقائمة المشتريات
+            const shoppingItems = [
+                'دجاج', 'لحم', 'سمك', 'بيض', 'حليب', 'جبنة', 'زبادي',
+                'خيار', 'طماطم', 'خس', 'بصل', 'ثوم', 'بطاطس', 'جزر',
+                'أرز', 'مكرونة', 'عدس', 'حمص', 'فول', 'زيت زيتون',
+                'تفاح', 'موز', 'برتقال', 'فراولة', 'عنب'
+            ];
+            
+            // خلط القائمة وأخذ أول 10-15 عنصر
+            const shuffled = shoppingItems.sort(() => 0.5 - Math.random());
+            const selectedShopping = shuffled.slice(0, 12 + Math.floor(Math.random() * 6));
+            
+            // تجهيز خطة الأيام
+            const weekPlan = {};
+            const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            
+            days.forEach(day => {
+                const meals = [];
+                const mealTypes = ['فطور', 'غداء', 'عشاء'];
+                const numMeals = parseInt(mealsCount);
+                
+                // إضافة سناك لو عدد الوجبات أكثر من 3
+                if (numMeals > 3) {
+                    mealTypes.push('سناك');
+                }
+                
+                mealTypes.forEach(type => {
+                    const options = dietMeals[type] || dietMeals['فطور'];
+                    const mealName = options[Math.floor(Math.random() * options.length)];
+                    
+                    meals.push({
+                        type: type,
+                        name: mealName,
+                        description: `وصفة لذيذة ومناسبة لحمية ${dietType === 'keto' ? 'الكيتو' : 'العادية'}`,
+                        icon: getMealIcon(type),
+                        nutrition: {
+                            calories: Math.floor(300 + Math.random() * 400),
+                            protein: Math.floor(15 + Math.random() * 30),
+                            carbs: Math.floor(10 + Math.random() * 40)
+                        }
+                    });
+                });
+                
+                weekPlan[day] = meals;
+            });
+            
+            return {
+                weekPlan: weekPlan,
+                shoppingList: selectedShopping
+            };
+        }
+        
+        function displayResults(data) {
+            const weekTabs = document.getElementById('weekTabs');
+            const daysContent = document.getElementById('daysContent');
+            const resultSection = document.getElementById('resultSection');
+            
+            // تفريغ المحتوى القديم
+            weekTabs.innerHTML = '';
+            daysContent.innerHTML = '';
+            
+            const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            
+            // إنشاء التبويبات ومحتوى الأيام
+            days.forEach((day, index) => {
+                const arabicDay = getArabicDay(day);
+                const dayMeals = data.weekPlan[day];
+                
+                // تبويب اليوم
+                const tab = document.createElement('button');
+                tab.className = `day-tab ${index === 0 ? 'active' : ''}`;
+                tab.setAttribute('onclick', `switchDay('${day}')`);
+                tab.textContent = arabicDay;
+                weekTabs.appendChild(tab);
+                
+                // محتوى اليوم
+                const dayDiv = document.createElement('div');
+                dayDiv.id = `day-${day}`;
+                dayDiv.className = `day-content ${index === 0 ? 'active' : ''}`;
+                
+                // بطاقات الوجبات
+                let mealsHtml = '<div class="meals-grid">';
+                dayMeals.forEach(meal => {
+                    mealsHtml += `
+                        <div class="meal-card">
+                            <div class="meal-icon">${meal.icon}</div>
+                            <div class="meal-title">${meal.type}</div>
+                            <div class="meal-name">${meal.name}</div>
+                            <div class="meal-desc">${meal.description}</div>
+                            <div class="nutrition-info">
+                                <div class="nutrition-item">
+                                    <div class="nutrition-value">${meal.nutrition.calories}</div>
+                                    <div class="nutrition-label">سعرة</div>
+                                </div>
+                                <div class="nutrition-item">
+                                    <div class="nutrition-value">${meal.nutrition.protein}g</div>
+                                    <div class="nutrition-label">بروتين</div>
+                                </div>
+                                <div class="nutrition-item">
+                                    <div class="nutrition-value">${meal.nutrition.carbs}g</div>
+                                    <div class="nutrition-label">كربوهيدرات</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                mealsHtml += '</div>';
+                
+                // قائمة المشتريات (نعرضها مرة واحدة في أول يوم فقط)
+                if (index === 0) {
+                    let shoppingHtml = `
+                        <div class="shopping-list">
+                            <h3>🛍️ قائمة المشتريات الأسبوعية</h3>
+                            <div class="shopping-items">
+                    `;
+                    
+                    data.shoppingList.forEach(item => {
+                        shoppingHtml += `<span class="shopping-item">${item}</span>`;
+                    });
+                    
+                    shoppingHtml += `
+                            </div>
+                        </div>
+                    `;
+                    
+                    mealsHtml += shoppingHtml;
+                }
+                
+                dayDiv.innerHTML = mealsHtml;
+                daysContent.appendChild(dayDiv);
+            });
+            
+            // إظهار النتائج
+            resultSection.style.display = 'block';
+        }
+        
+        function switchDay(dayId) {
+            // إزالة active من كل التبويبات والمحتوى
+            document.querySelectorAll('.day-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.day-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // تفعيل التبويب المختار والمحتوى الخاص به
+            const selectedTab = Array.from(document.querySelectorAll('.day-tab')).find(
+                tab => tab.textContent === getArabicDay(dayId)
+            );
+            
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+            
+            const selectedContent = document.getElementById(`day-${dayId}`);
+            if (selectedContent) {
+                selectedContent.classList.add('active');
+            }
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
